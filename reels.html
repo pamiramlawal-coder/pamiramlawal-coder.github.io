@@ -111,155 +111,206 @@
 
     videos.forEach(video => observer.observe(video));
   </script>
+
   <style>
-  .actions {
-    position: absolute;
-    right: max(12px, calc((100% - 500px) / 2 + 12px));
-    bottom: 20%;
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-  }
-
-  .actions button {
-    background: #222b;
-    color: white;
-    border: none;
-    border-radius: 24px;
-    padding: 10px;
-    cursor: pointer;
-    font-size: 15px;
-  }
-</style>
-
-<script>
-document.querySelectorAll(".reel").forEach((reel, i) => {
-  reel.id = "reel-" + (i + 1);
-  const key = "stats-" + reel.id;
-
-  let stats = JSON.parse(localStorage.getItem(key)) || {
-    liked: false,
-    comments: [],
-    shares: 0
-  };
-
-  const box = document.createElement("div");
-  box.className = "actions";
-  box.innerHTML = `
-    <button class="like"></button>
-    <button class="comment"></button>
-    <button class="share"></button>
-  `;
-  reel.appendChild(box);
-
-  const like = box.querySelector(".like");
-  const comment = box.querySelector(".comment");
-  const share = box.querySelector(".share");
-
-  function update() {
-   like.textContent = stats.liked ? "1" : "0";
-   comment.textContent = stats.comments.length;
-   share.textContent = stats.shares;
-    like.classList.toggle("liked", stats.liked);
-    localStorage.setItem(key, JSON.stringify(stats));
-  }
-
-  like.onclick = () => {
-    stats.liked = !stats.liked;
-    update();
-  };
-
-  comment.onclick = () => {
-    const text = prompt("Write a comment");
-    if (text && text.trim()) {
-      stats.comments.push(text.trim());
-      update();
-    }
-  };
-
-  share.onclick = async () => {
-    const url = location.origin + location.pathname + "#" + reel.id;
-    try {
-      if (navigator.share) await navigator.share({ url });
-      else await navigator.clipboard.writeText(url);
-      stats.shares++;
-      update();
-    } catch {}
-  };
-
-  update();
-});
-
-document.getElementById(location.hash.slice(1))?.scrollIntoView();
-</script>
- <style>
-  .actions {
-    position: absolute;
-    right: max(8px, calc((100% - 500px) / 2 - 72px));
-    bottom: 18%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 16px;
-  }
-
-  .actions button {
-    background: transparent;
-    border: none;
-    color: white;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    font-size: 13px;
-    cursor: pointer;
-  }
-
-  .actions button::before {
-    content: "";
-    width: 52px;
-    height: 52px;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: #333c;
-    font-size: 25px;
-  }
-
-  .actions .like::before {
-    content: "♡";
-    font-size: 34px;
-  }
-
-  .actions .comment::before {
-    content: "💬";
-  }
-
-  .actions .share::before {
-    content: "➦";
-    font-size: 30px;
-  }
-
-  .actions button:hover::before {
-    background: #666;
-  }
-
-  @media (max-width: 640px) {
     .actions {
-      right: 12px;
-      bottom: 20%;
+      position: absolute;
+      right: max(8px, calc((100% - 500px) / 2 - 72px));
+      bottom: 18%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      z-index: 2;
+    }
+    .actions button {
+      background: transparent;
+      border: 0;
+      color: white;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font: 14px Arial, sans-serif;
+      cursor: pointer;
+    }
+    .actions .icon {
+      width: 52px;
+      height: 52px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #333c;
+      font-size: 30px;
+    }
+    .actions .liked .icon { color: #ff1744; }
+    .actions button:hover .icon { background: #666; }
+    @media (max-width: 640px) {
+      .actions { right: 12px; bottom: 20%; }
+      .actions .icon { width: 44px; height: 44px; }
+    }
+    dialog {
+      color: white;
+      background: #222;
+      border: 1px solid #555;
+      border-radius: 14px;
+      width: min(90vw, 420px);
+      max-height: 75dvh;
+      text-align: left;
+    }
+    dialog::backdrop { background: #0009; }
+    dialog ul { padding-left: 22px; overflow-wrap: anywhere; }
+    dialog textarea { width: 100%; min-height: 70px; }
+    dialog button { margin: 8px 4px 0 0; cursor: pointer; }
+  </style>
+
+  <dialog id="comments-dialog">
+    <h2>Comments</h2>
+    <p id="comment-status" role="status"></p>
+    <ul id="comment-list"></ul>
+    <form id="comment-form">
+      <label for="comment-input">Write a comment</label>
+      <textarea id="comment-input" maxlength="500" required></textarea>
+      <button type="submit">Post</button>
+      <button type="button" id="close-comments">Close</button>
+    </form>
+  </dialog>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+    import {
+      getFirestore, collection, doc, onSnapshot, setDoc, deleteDoc,
+      addDoc, serverTimestamp, query, orderBy, limit
+    } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+
+    const firebaseConfig = {
+      apiKey: 'AIzaSyBCVY9o0CZXpcHxnRgM8ODs9MckfmLnxwI',
+      authDomain: 'amlawal-499a5.firebaseapp.com',
+      projectId: 'amlawal-499a5',
+      storageBucket: 'amlawal-499a5.firebasestorage.app',
+      messagingSenderId: '852498496053',
+      appId: '1:852498496053:web:11c5baa01f7f75a4258f7c',
+      measurementId: 'G-N5HJNV8DS7'
+    };
+
+    const db = getFirestore(initializeApp(firebaseConfig));
+    let browserId = localStorage.getItem('reels-browser-id');
+    if (!browserId) {
+      browserId = crypto.randomUUID();
+      localStorage.setItem('reels-browser-id', browserId);
     }
 
-    .actions button::before {
-      width: 44px;
-      height: 44px;
-    }
-  }
-  .actions .like.liked::before {
-  content: "♥";
-  color: #ff1744;
-} 
-</style> 
+    const dialog = document.querySelector('#comments-dialog');
+    const list = document.querySelector('#comment-list');
+    const status = document.querySelector('#comment-status');
+    const form = document.querySelector('#comment-form');
+    const input = document.querySelector('#comment-input');
+    let activeComments = null;
+    let stopComments = null;
+    document.querySelector('#close-comments').onclick = () => dialog.close();
+    dialog.addEventListener('close', () => {
+      if (stopComments) stopComments();
+      stopComments = null;
+      activeComments = null;
+      form.reset();
+    });
+
+    form.onsubmit = async event => {
+      event.preventDefault();
+      const text = input.value.trim();
+      if (!text || !activeComments) return;
+      const submit = form.querySelector('[type=submit]');
+      submit.disabled = true;
+      try {
+        await addDoc(activeComments, { text, createdAt: serverTimestamp() });
+        input.value = '';
+        status.textContent = '';
+      } catch {
+        status.textContent = 'Comment could not be saved.';
+      } finally {
+        submit.disabled = false;
+      }
+    };
+
+    document.querySelectorAll('.reel').forEach((reel, i) => {
+      reel.id = 'reel-' + (i + 1);
+      const likes = collection(db, 'reels', reel.id, 'likes');
+      const myLike = doc(likes, browserId);
+      const comments = collection(db, 'reels', reel.id, 'comments');
+      const box = document.createElement('div');
+      box.className = 'actions';
+      box.innerHTML = `
+        <button class="like" aria-label="Like" aria-pressed="false"><span class="icon">♡</span><span class="count">…</span></button>
+        <button class="comment" aria-label="Comments"><span class="icon">💬</span><span class="count">…</span></button>
+        <button class="share" aria-label="Share"><span class="icon">➦</span><span>Share</span></button>`;
+      reel.appendChild(box);
+      const like = box.querySelector('.like');
+      let liked = false;
+      let loaded = false;
+      let busy = false;
+
+      onSnapshot(likes, snapshot => {
+        loaded = true;
+        liked = snapshot.docs.some(item => item.id === browserId);
+        like.classList.toggle('liked', liked);
+        like.querySelector('.icon').textContent = liked ? '♥' : '♡';
+        like.querySelector('.count').textContent = snapshot.size;
+        like.setAttribute('aria-pressed', String(liked));
+      }, () => {
+        loaded = false;
+        like.querySelector('.count').textContent = '—';
+      });
+      like.onclick = async () => {
+        if (!loaded || busy) {
+          if (!loaded) alert('Likes are not available yet.');
+          return;
+        }
+        busy = true;
+        try {
+          if (liked) await deleteDoc(myLike);
+          else await setDoc(myLike, { createdAt: serverTimestamp() });
+        } catch {
+          alert('Like could not be saved.');
+        } finally {
+          busy = false;
+        }
+      };
+
+      onSnapshot(comments, snapshot => {
+        box.querySelector('.comment .count').textContent = snapshot.size;
+      }, () => {
+        box.querySelector('.comment .count').textContent = '—';
+      });
+      box.querySelector('.comment').onclick = () => {
+        activeComments = comments;
+        list.replaceChildren();
+        status.textContent = 'Loading comments…';
+        dialog.showModal();
+        stopComments = onSnapshot(query(comments, orderBy('createdAt', 'desc'), limit(100)), snapshot => {
+          list.replaceChildren();
+          snapshot.forEach(item => {
+            const li = document.createElement('li');
+            li.textContent = item.data().text || '';
+            list.appendChild(li);
+          });
+          status.textContent = snapshot.empty ? 'No comments yet.' : '';
+        }, () => { status.textContent = 'Comments are not available yet.'; });
+      };
+      box.querySelector('.share').onclick = async () => {
+        const url = location.origin + location.pathname + '#' + reel.id;
+        try {
+          if (navigator.share) await navigator.share({ url });
+          else {
+            await navigator.clipboard.writeText(url);
+            alert('Link copied');
+          }
+        } catch (error) {
+          if (error.name !== 'AbortError') prompt('Copy this link', url);
+        }
+      };
+    });
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  </script>
 </body>
 </html>
