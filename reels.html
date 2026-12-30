@@ -191,5 +191,70 @@ document.querySelectorAll(".reel").forEach((reel, i) => {
 
 document.getElementById(location.hash.slice(1))?.scrollIntoView();
 </script>
+ <style>
+  .actions {
+    position: absolute;
+    right: max(8px, calc((100% - 500px) / 2 - 72px));
+    bottom: 18%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .actions button {
+    background: transparent;
+    border: none;
+    color: white;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .actions button::before {
+    content: "";
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #333c;
+    font-size: 25px;
+  }
+
+  .actions .like::before {
+    content: "♡";
+    font-size: 34px;
+  }
+
+  .actions .comment::before {
+    content: "💬";
+  }
+
+  .actions .share::before {
+    content: "➦";
+    font-size: 30px;
+  }
+
+  .actions button:hover::before {
+    background: #666;
+  }
+
+  @media (max-width: 640px) {
+    .actions {
+      right: 12px;
+      bottom: 20%;
+    }
+
+    .actions button::before {
+      width: 44px;
+      height: 44px;
+    }
+  }
+</style> 
 </body>
 </html>
