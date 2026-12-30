@@ -157,9 +157,9 @@ document.querySelectorAll(".reel").forEach((reel, i) => {
   const share = box.querySelector(".share");
 
   function update() {
-    like.textContent = stats.liked ? "❤️ 1" : "🤍 0";
-    comment.textContent = "💬 " + stats.comments.length;
-    share.textContent = "↗️ " + stats.shares;
+   like.textContent = stats.liked ? "1" : "0";
+   comment.textContent = stats.comments.length;
+   share.textContent = stats.shares;
     localStorage.setItem(key, JSON.stringify(stats));
   }
 
