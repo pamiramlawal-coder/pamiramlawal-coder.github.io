@@ -5,52 +5,97 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>My Reels - Amlawal</title>
   <style>
+    * { box-sizing: border-box; }
+
     body {
-      background: black;
-      color: black;
-      font-family: Arial, sans-serif;
-      text-align: center;
       margin: 0;
-    }
-    nav {
       background: black;
-      padding: 15px;
+      color: white;
+      font-family: Arial, sans-serif;
     }
+
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 15px;
+      text-align: center;
+      background: #0009;
+      z-index: 5;
+    }
+
     nav a {
       color: white;
       text-decoration: none;
     }
-    section {
-      background: white;
-      margin: 20px auto;
-      padding: 20px;
-      width: 90%;
-      border-radius: 15px;
+
+    .feed {
+      height: 100dvh;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
     }
+
+    .reel {
+      height: 100dvh;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
+
     video {
-      width: 320px;
-      max-width: 100%;
-      margin: 8px;
+      width: 100%;
+      max-width: 500px;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .label {
+      position: absolute;
+      bottom: 60px;
+      background: #0009;
+      padding: 8px 16px;
+      border-radius: 12px;
+      pointer-events: none;
     }
   </style>
 </head>
 <body>
   <nav><a href="index.html">🏠 Home</a></nav>
-  <section>
-    <h1>My Reels</h1>
-    <h3>My First Reel</h3>
-<video controls>
-  <source src="1225.mp4" type="video/mp4">
-</video>
 
-<h3>My Second Reel</h3>
-<video controls>
-  <source src="1227(1).mp4" type="video/mp4">
-</video>
-    <h2>My Third Reel</h2>
-<video width="300" controls>
-  <source src="1228.mp4" type="video/mp4">
-</video>
-  </section>
+  <main class="feed">
+    <div class="reel">
+      <video src="1225.mp4" controls playsinline muted loop></video>
+      <span class="label">My First Reel</span>
+    </div>
+
+    <div class="reel">
+      <video src="1227(1).mp4" controls playsinline muted loop></video>
+      <span class="label">My Second Reel</span>
+    </div>
+
+    <div class="reel">
+      <video src="1228.mp4" controls playsinline muted loop></video>
+      <span class="label">My Third Reel</span>
+    </div>
+  </main>
+
+  <script>
+    const videos = document.querySelectorAll("video");
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.play().catch(() => {});
+        } else {
+          entry.target.pause();
+        }
+      });
+    }, { threshold: 0.75 });
+
+    videos.forEach(video => observer.observe(video));
+  </script>
 </body>
 </html>
