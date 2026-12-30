@@ -160,6 +160,7 @@ document.querySelectorAll(".reel").forEach((reel, i) => {
    like.textContent = stats.liked ? "1" : "0";
    comment.textContent = stats.comments.length;
    share.textContent = stats.shares;
+    like.classList.toggle("liked", stats.liked);
     localStorage.setItem(key, JSON.stringify(stats));
   }
 
@@ -255,6 +256,10 @@ document.getElementById(location.hash.slice(1))?.scrollIntoView();
       height: 44px;
     }
   }
+  .actions .like.liked::before {
+  content: "♥";
+  color: #ff1744;
+} 
 </style> 
 </body>
 </html>
