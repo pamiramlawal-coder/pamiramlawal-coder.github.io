@@ -111,5 +111,76 @@
 
     videos.forEach(video => observer.observe(video));
   </script>
+  <style>
+  .actions {
+    position: absolute;
+    right: max(12px, calc((100% - 500px) / 2 + 12px));
+    bottom: 20%;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .actions button {
+    background: #222b;
+    color: white;
+    border: none;
+    border-radius: 24px;
+    padding: 10px;
+    cursor: pointer;
+    font-size: 15px;
+  }
+</style>
+
+<script>
+document.querySelectorAll(".reel").forEach((reel, i) => {
+  reel.id = "reel-" + (i + 1);
+
+  const actions = document.createElement("div");
+  actions.className = "actions";
+  actions.innerHTML = `
+    <button class="like">🤍 Like</button>
+    <button class="comment">💬 Comment</button>
+    <button class="share">↗️ Share</button>
+  `;
+  reel.appendChild(actions);
+
+  const key = "liked-" + reel.id;
+  const like = actions.querySelector(".like");
+
+  function updateLike() {
+    like.textContent = localStorage.getItem(key)
+      ? "❤️ Liked" : "🤍 Like";
+  }
+
+  updateLike();
+  like.onclick = () => {
+    if (localStorage.getItem(key)) localStorage.removeItem(key);
+    else localStorage.setItem(key, "yes");
+    updateLike();
+  };
+
+  actions.querySelector(".comment").onclick = () => {
+    const comment = prompt("Write a comment");
+    if (comment && comment.trim()) {
+      localStorage.setItem("comment-" + reel.id, comment);
+      alert("Saved on this device");
+    }
+  };
+
+  actions.querySelector(".share").onclick = async () => {
+    const url = location.origin + location.pathname + "#" + reel.id;
+    if (navigator.share) await navigator.share({ url }).catch(() => {});
+    else {
+      await navigator.clipboard.writeText(url);
+      alert("Link copied");
+    }
+  };
+});
+
+if (location.hash) {
+  document.getElementById(location.hash.slice(1))?.scrollIntoView();
+}
+</script>
 </body>
 </html>
