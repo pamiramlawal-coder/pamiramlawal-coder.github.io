@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Amlawal Calculator</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #120a1f; color: #fff; font-family: "Trebuchet MS", Arial, sans-serif; }
+    .calc { width: min(320px, 92vw); display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    #screen { grid-column: 1 / -1; box-sizing: border-box; width: 100%; padding: 16px; font-size: 2rem; text-align: right; border: 2px solid #c084fc; border-radius: 12px; background: #fff; color: #1f1630; }
+    button { padding: 18px 0; font-size: 1.4rem; border: 0; border-radius: 12px; background: #6b21a8; color: #fff; cursor: pointer; }
+    button:hover, button:focus-visible { background: #9333ea; }
+    .wide { grid-column: span 2; }
+    a { color: #c084fc; margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <h1>Calculator</h1>
+  <div class="calc">
+    <input id="screen" readonly value="0" aria-label="Result">
+    <button class="wide">C</button><button>⌫</button><button>÷</button>
+    <button>7</button><button>8</button><button>9</button><button>×</button>
+    <button>4</button><button>5</button><button>6</button><button>−</button>
+    <button>1</button><button>2</button><button>3</button><button>+</button>
+    <button class="wide">0</button><button>.</button><button>=</button>
+  </div>
+  <a href="index.html">Back to my website</a>
+  <script>
+    const screen = document.getElementById('screen');
+    const ops = { '+': '+', '−': '-', '×': '*', '÷': '/' };
+    let done = false;
+
+    document.querySelector('.calc').addEventListener('click', (e) => {
+      if (e.target.tagName !== 'BUTTON') return;
+      const key = e.target.textContent;
+      let text = screen.value;
+      if (text === 'Error' || (done && !(key in ops) && key !== '⌫')) text = '0';
+      done = false;
+
+      if (key === 'C') text = '0';
+      else if (key === '⌫') text = text.slice(0, -1) || '0';
+      else if (key === '=') { text = solve(text); done = true; }
+      else if (key in ops) text = (text.slice(-1) in ops ? text.slice(0, -1) : text) + key;
+      else if (key === '.') { if (!text.split(/[+−×÷]/).pop().includes('.')) text += '.'; }
+      else text = text === '0' ? key : text + key;
+
+      screen.value = text;
+    });
+
+    function solve(text) {
+      const code = text.replace(/[+−×÷]/g, (o) => ' ' + ops[o] + ' ')
+                       .replace(/\b0+(?=\d)/g, '');
+      try {
+        const result = Function('return ' + code)();
+        return Number.isFinite(result) ? String(+result.toFixed(10)) : 'Error';
+      } catch {
+        return 'Error';
+      }
+    }
+  </script>
+</body>
+</html>
