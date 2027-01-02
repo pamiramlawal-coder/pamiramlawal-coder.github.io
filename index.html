@@ -68,14 +68,14 @@
       <li>HTML</li>
       <li>CSS</li>
       <li>Web Design</li>
-      <li>JavaScript</li>
+      <li>JavaScript (calculator and greeting)</li>
     </ul>
   </section>
 
   <section id="projects">
     <h2>My Projects</h2>
-    <p><strong>Project 1: My First Website (this site)</strong></p>
-    <p>I learned how to build and style a website using HTML and CSS.</p>
+    <p><strong>Project 1: My Portfolio Website (this site)</strong></p>
+    <p>I built this page with HTML, CSS and JavaScript. It has a navigation bar, a section in Pashto and a greeting that changes with the time of day.</p>
     <p><a href="calculator.html">Project 2: Calculator</a></p>
     <p>A simple calculator made with HTML, CSS and JavaScript.</p>
   </section>
@@ -97,10 +97,10 @@
   <a class="top" href="#home" aria-label="Back to top">↑</a>
   <script>
     const hour = new Date().getHours();
-    let greeting = 'Welcome';
+    let greeting = 'Welcome, friend';
     if (hour >= 5 && hour < 12) greeting = 'Good morning, friend';
-    else if (hour >= 12 && hour < 16) greeting = 'Good afternoon';
-    else if (hour >= 16 && hour < 21) greeting = 'Good evening';
+    else if (hour >= 12 && hour < 16) greeting = 'Good afternoon, friend';
+    else if (hour >= 16 && hour < 21) greeting = 'Good evening, friend';
     document.getElementById('greet').textContent = greeting;
   </script>
 </body>
